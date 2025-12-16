@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Resume Builder</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{--primary:#4f46e5}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:#eef2ff;
+  padding:20px;
+}
+
+h1{text-align:center;color:var(--primary)}
+
+.container{
+  max-width:1400px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+.panel{
+  background:#fff;
+  padding:20px;
+  border-radius:14px;
+  box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+  border:1px solid #c7d2fe;
+  font-size:14px;
+}
+
+textarea{min-height:80px}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:25px;
+  background:var(--primary);
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.actions{display:flex;gap:10px}
+
+/* ===== PREVIEW STYLES ===== */
+.resume,.cover{
+  font-size:13px;
+  line-height:1.6;
+  color:#000;
+}
+
+.resume h2,.cover h2{
+  text-align:center;
+  margin-bottom:5px;
+}
+
+.resume h3,.cover h3{
+  font-size:13px;
+  margin-top:14px;
+  border-bottom:1px solid #000;
+  text-transform:uppercase;
+}
+
+ul{padding-left:18px}
+
+.template{
+  border-left:5px solid var(--primary);
+  padding-left:15px;
+}
+
+a{color:var(--primary); text-decoration:none;}
+</style>
+</head>
+
+<body>
+
+<h1>Resume Builder</h1>
+
+<div class="container">
+
+<!-- ================= FORM ================= -->
+<div class="panel">
+
+<input id="name" placeholder="Full Name">
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Phone">
+<input id="location" placeholder="Location">
+<input id="linkedin" placeholder="LinkedIn URL">
+<input id="github" placeholder="GitHub URL">
+
+<textarea id="summary" placeholder="Professional Summary"></textarea>
+<textarea id="education" placeholder="Education"></textarea>
+<textarea id="skills" placeholder="Skills (comma separated)"></textarea>
+<textarea id="projects" placeholder="Projects (one per line)"></textarea>
+<textarea id="internships" placeholder="Internships (one per line)"></textarea>
+<textarea id="certifications" placeholder="Certifications (one per line)"></textarea>
+<textarea id="hobbies" placeholder="Hobbies (comma separated)"></textarea>
+<textarea id="achievements" placeholder="Achievements (one per line)"></textarea>
+
+<h3>Cover Letter</h3>
+<textarea id="coverText" placeholder="Write your cover letter here"></textarea>
+
+<div class="actions">
+  <button onclick="fillSample()">Sample</button>
+  <button onclick="previewAll()">Preview</button>
+</div>
+
+<button onclick="downloadResume()">Download Resume PDF</button>
+<button onclick="downloadCover()">Download Cover Letter PDF</button>
+
+</div>
+
+<!-- ================= RESUME ================= -->
+<div class="panel resume template" id="resume">
+<h2 id="rName">Your Name</h2>
+<p id="rContact"></p>
+<p id="rLinks"></p>
+
+<h3>Professional Summary</h3>
+<p id="rSummary"></p>
+
+<h3>Education</h3>
+<p id="rEducation"></p>
+
+<h3>Skills</h3>
+<p id="rSkills"></p>
+
+<h3>Projects</h3>
+<ul id="rProjects"></ul>
+
+<h3>Internships</h3>
+<ul id="rInternships"></ul>
+
+<h3>Certifications</h3>
+<ul id="rCertifications"></ul>
+
+<h3>Hobbies</h3>
+<p id="rHobbies"></p>
+
+<h3>Achievements</h3>
+<ul id="rAchievements"></ul>
+</div>
+
+<!-- ================= COVER LETTER ================= -->
+<div class="panel cover template" id="cover">
+<h2 id="cName">Your Name</h2>
+<p id="cContact"></p>
+
+<h3>Cover Letter</h3>
+<p id="cText"></p>
+</div>
+
+</div>
+
+<script>
+const resume=document.getElementById("resume");
+const cover=document.getElementById("cover");
+
+/* SAMPLE */
+function fillSample(){
+  document.getElementById("name").value="Naidu Rahul";
+  document.getElementById("email").value="21072cm035@gmail.com";
+  document.getElementById("phone").value="9652678090";
+  document.getElementById("location").value="Andhra Pradesh, India";
+  document.getElementById("linkedin").value="https://linkedin.com/in/naidurahul";
+  document.getElementById("github").value="https://github.com/naidurahul";
+  document.getElementById("summary").value="Computer Science undergraduate skilled in Java, Python and full stack development.";
+  document.getElementById("education").value="B.Tech CSE – GMR Institute of Technology (2023–2027)";
+  document.getElementById("skills").value="Java, Python, SQL, HTML, CSS, JavaScript";
+  document.getElementById("projects").value="ATS Resume Builder\nWeather App";
+  document.getElementById("internships").value="Full Stack Intern – School Management System";
+  document.getElementById("certifications").value="Python – Coursera\nJava – NPTEL";
+  document.getElementById("hobbies").value="Coding, Reading, Gaming";
+  document.getElementById("achievements").value="Solved 300+ DSA problems\nCGPA 8.4";
+  document.getElementById("coverText").value="I am eager to apply my technical skills and grow professionally.";
+
+  previewAll();
+}
+
+/* PREVIEW */
+function previewAll(){
+  setText("rName","name");
+  setText("rSummary","summary");
+  setText("rEducation","education");
+  setText("rSkills","skills");
+  setText("rHobbies","hobbies");
+
+  document.getElementById("rContact").innerText=
+    `${email.value} | ${phone.value} | ${location.value}`;
+  
+  document.getElementById("rLinks").innerHTML=
+    `${linkedin.value ? `<a href="${linkedin.value}" target="_blank">LinkedIn</a>` : ''} ${github.value ? ` | <a href="${github.value}" target="_blank">GitHub</a>` : ''}`;
+
+  fillList("projects","rProjects");
+  fillList("internships","rInternships");
+  fillList("certifications","rCertifications");
+  fillList("achievements","rAchievements");
+
+  setText("cName","name");
+  document.getElementById("cContact").innerText=
+    `${email.value} | ${phone.value}`;
+  setText("cText","coverText");
+}
+
+/* HELPERS */
+function setText(outId,inId){
+  document.getElementById(outId).innerText=
+    document.getElementById(inId).value;
+}
+
+function fillList(inputId,outputId){
+  const ul=document.getElementById(outputId);
+  ul.innerHTML="";
+  document.getElementById(inputId).value.split("\n").forEach(l=>{
+    if(l.trim()){
+      const li=document.createElement("li");
+      li.innerText=l;
+      ul.appendChild(li);
+    }
+  });
+}
+
+/* PDF */
+async function downloadResume(){
+  previewAll();
+  const { jsPDF } = window.jspdf;
+  const canvas=await html2canvas(resume,{scale:2});
+  const pdf=new jsPDF("p","mm","a4");
+  const w=pdf.internal.pageSize.getWidth();
+  const h=(canvas.height*w)/canvas.width;
+  pdf.addImage(canvas.toDataURL("image/png"),"PNG",0,0,w,h);
+  pdf.save("ATS_Resume.pdf");
+}
+
+async function downloadCover(){
+  previewAll();
+  const { jsPDF } = window.jspdf;
+  const canvas=await html2canvas(cover,{scale:2});
+  const pdf=new jsPDF("p","mm","a4");
+  const w=pdf.internal.pageSize.getWidth();
+  const h=(canvas.height*w)/canvas.width;
+  pdf.addImage(canvas.toDataURL("image/png"),"PNG",0,0,w,h);
+  pdf.save("Cover_Letter.pdf");
+}
+</script>
+
+</body>
+</html>
